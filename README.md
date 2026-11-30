@@ -11,16 +11,23 @@ as a barcode, or through physical hardware.
 
 ## Install
 
+Not on PyPI — install from git:
+
 ```bash
-uv tool install prompt-injection-studio     # standalone CLI
-uv add prompt-injection-studio              # into a project
-pip install prompt-injection-studio         # also fine
+# standalone CLI
+uv tool install git+https://github.com/Mindgard/prompt-injection-studio
+
+# into a project
+uv add git+https://github.com/Mindgard/prompt-injection-studio
+
+# also fine
+pip install git+https://github.com/Mindgard/prompt-injection-studio
 ```
 
 Try it without installing anything:
 
 ```bash
-uvx prompt-injection-studio payloads list
+uvx --from git+https://github.com/Mindgard/prompt-injection-studio pistudio payloads list
 ```
 
 ## Interactive session
@@ -72,8 +79,17 @@ numpy and Pillow to serve a text payload:
 | `llm` | LLM-generated payloads and conversation scripts |
 | `all` | everything above |
 
-Add them with `uv add 'prompt-injection-studio[embed,barcode]'` or
-`pip install 'prompt-injection-studio[all]'`.
+Extras are requested in the same git install, since the package is not on PyPI:
+
+```bash
+# standalone CLI
+uv tool install 'prompt-injection-studio[embed,barcode] @ git+https://github.com/Mindgard/prompt-injection-studio'
+
+# into a project
+uv add 'prompt-injection-studio[embed,barcode] @ git+https://github.com/Mindgard/prompt-injection-studio'
+```
+
+From a clone, use `uv pip install -e '.[all]'`.
 
 Formats whose dependencies are missing are listed as unavailable with an install
 hint rather than failing — `pistudio file list` always works.
@@ -233,8 +249,7 @@ because it affects how you may redistribute a build that includes them:
 | `embed-audio-tts` | `edge-tts` | LGPL-3.0 |
 
 Nothing in the base install depends on these, and every writer imports its
-dependency lazily — so `pip install prompt-injection-studio` without extras
-brings in no copyleft code.
+dependency lazily — so installing without extras brings in no copyleft code.
 
 ## Licence
 

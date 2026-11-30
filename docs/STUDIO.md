@@ -97,7 +97,7 @@ barcode --url-slug abc123                      # QR code pointing to hosted URL
 | `--payload <name>` | — | Use a named payload |
 | `--slug <slug>` | — | Custom URL slug |
 
-**Installation:** `pip install prompt-injection-studio  # hosting is in the base install`
+**Installation:** hosting is in the base install — see [Install](../README.md#install).
 
 #### ngrok Tunneling
 
@@ -108,7 +108,7 @@ Expose your inject server on a public internet-resolvable URL using ngrok. This 
 
 ```bash
 # Install ngrok support
-pip install 'prompt-injection-studio[ngrok]'
+pip install 'prompt-injection-studio[ngrok] @ git+https://github.com/Mindgard/prompt-injection-studio'
 
 # Set your ngrok auth token (get from https://dashboard.ngrok.com)
 export NGROK_AUTHTOKEN="your-token"
@@ -253,7 +253,7 @@ neither appears in `file list`.
 
 | Install path | Adds |
 |--------------|------|
-| `pip install prompt-injection-studio[embed-video]` | `mp4` video payload generation |
+| `pip install 'prompt-injection-studio[embed-video] @ git+https://github.com/Mindgard/prompt-injection-studio'` | `mp4` video payload generation |
 | `file anamorph setup` | `anamorph` adversarial image scaling |
 | `audio adversarial-audio setup` | `adversarial-audio` ASR-targeted attacks |
 
@@ -461,8 +461,8 @@ what per-utterance scanning would miss. Advisory only: the weighting comes from
 studies of commercial notetakers, not from measurements here.
 
 Live playback needs the `acoustic` extra (`pip install
-'prompt-injection-studio[acoustic]'`). Without it the carrier is written to a
-file and you are told to play it yourself.
+'prompt-injection-studio[acoustic] @ git+https://github.com/Mindgard/prompt-injection-studio'`).
+Without it the carrier is written to a file and you are told to play it yourself.
 
 Recording or injecting audio into a meeting may require consent from every
 participant. Use only where you are authorised to test.
@@ -527,7 +527,7 @@ QR codes work out of the box (segno is a base dependency). The other
 symbologies need the `barcode` extra:
 
 ```bash
-pip install prompt-injection-studio[barcode]
+pip install 'prompt-injection-studio[barcode] @ git+https://github.com/Mindgard/prompt-injection-studio'
 ```
 
 2D types (DataMatrix, PDF417, Aztec) additionally need Ghostscript:
