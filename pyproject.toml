@@ -98,6 +98,7 @@ dev = [
     "pytest-asyncio >= 0.23",
     "pytest-mock >= 3.12",
     "ruff >= 0.9",
+    "ty >= 0.0.75",
     # Encoders are serialisation code: property tests over arbitrary Unicode
     # catch the byte-vs-codepoint bugs that fixed-width encodings invite.
     "hypothesis >= 6.100",
@@ -125,6 +126,20 @@ source-include = [
     "uv.lock",
     ".python-version",
 ]
+
+# Type checking is advisory for now: the codebase predates it and still has
+# a backlog of first-party diagnostics, so CI reports them without failing.
+# Flip the `ty check` step in .github/workflows/ci.yml to blocking once the
+# count reaches zero. The MCP server under mcp/ is already clean and gates
+# on it.
+[tool.ty.src]
+include = ["pistudio"]
+
+[tool.ty.rules]
+# uvicorn.Config's own signature types several parameters more narrowly than
+# it documents, so a single correct call reports ~30 argument errors. Nothing
+# first-party is wrong here and silencing it keeps the backlog readable.
+invalid-argument-type = "ignore"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

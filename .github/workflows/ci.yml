@@ -22,6 +22,38 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check pistudio tests
       - run: uv run ruff format --check pistudio tests
+      # Advisory while the pre-existing backlog is worked down -- see the
+      # [tool.ty] comment in pyproject.toml. Drop the `|| true` to make this
+      # blocking once it reports clean.
+      - run: uv run ty check || true
+
+  # The MCP server is a separate uv project with its own lockfile, so the
+  # root jobs above never touch it. It declares ruff, ty, pytest with a 90%
+  # coverage gate and pip-audit; without this job none of them run in CI and
+  # a regression in a network-facing server reaches main unchallenged.
+  mcp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2af22b5b2dcfc0729ee842c635f300f1fc5a9e9a # v5.0.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync ruff format --check src tests
+      - run: uv run --no-sync ty check
+      # Enforces the coverage floor configured in mcp/pyproject.toml.
+      - run: uv run --no-sync pytest -q
+      # Advisory-only: a new CVE in a pinned dependency should raise a flag
+      # without turning every unrelated PR red. Expect findings against
+      # dev-only transitives (pip-audit's own tree); what matters is the
+      # runtime tree, which `uv tree --no-dev` shows.
+      - run: uv run --no-sync pip-audit || true
 
   test:
     runs-on: ubuntu-latest
