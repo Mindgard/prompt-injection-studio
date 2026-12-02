@@ -164,18 +164,18 @@ jobs:
           python - <<'PY'
           import time, urllib.request
           from pistudio.commands import register_all_commands
-          from pistudio.commands.studio import StudioCommand
+          from pistudio.commands.serve import ServeCommand
           from pistudio.core.studio import Studio
           from pistudio.serve import get_registry
 
           register_all_commands()
           studio = Studio()
-          cmd = StudioCommand()
-          cmd.execute(studio, ["serve", "ci smoke payload", "--port", "8123"])
+          cmd = ServeCommand()
+          cmd.execute(studio, ["ci smoke payload", "--port", "8123"])
           slug = get_registry().list_all()[0].slug
           time.sleep(1)
           body = urllib.request.urlopen(f"http://127.0.0.1:8123/p/{slug}", timeout=10).read().decode()
           assert body == "ci smoke payload", body
-          cmd.execute(studio, ["serve", "stop"])
+          cmd.execute(studio, ["stop"])
           print("payload server round-trip OK")
           PY
