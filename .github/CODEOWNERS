@@ -1,0 +1,20 @@
+# Review is owned by Mindgard. Outside pull requests are not being accepted
+# yet (see CONTRIBUTING.md), so this mainly routes internal changes.
+#
+# Replace @Mindgard/maintainers with the real team slug if it differs --
+# GitHub silently ignores an owner it cannot resolve, so an unresolvable
+# entry means no review is requested at all.
+*                       @Mindgard/maintainers
+
+# Security-sensitive surfaces: the network-facing server, the TLS and tunnel
+# paths, and anything that drives physical hardware.
+/pistudio/serve/        @Mindgard/maintainers
+/mcp/                   @Mindgard/maintainers
+/pistudio/hardware/     @Mindgard/maintainers
+
+# Licensing, security policy and release plumbing.
+/LICENSE                @Mindgard/maintainers
+/NOTICE                 @Mindgard/maintainers
+/SECURITY.md            @Mindgard/maintainers
+/.github/               @Mindgard/maintainers
+/pyproject.toml         @Mindgard/maintainers

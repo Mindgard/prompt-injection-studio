@@ -1,0 +1,73 @@
+name: Bug report
+description: Something in the tool itself misbehaves
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        For a security vulnerability in the tool, email security@mindgard.ai
+        instead. The tool's intended offensive capabilities are not bugs.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what you got instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: >-
+        The exact command, including flags. Replace any real payload text or
+        target with a placeholder.
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `pistudio --version`.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How it was installed
+      options:
+        - uv tool install from git
+        - uv add / uv sync from a clone
+        - pip install from git
+        - uvx
+        - other
+    validations:
+      required: true
+
+  - type: input
+    id: extras
+    attributes:
+      label: Extras installed
+      description: >-
+        For example `embed,barcode`, or `all`. Many formats need an extra, so
+        this decides whether a failure is a bug or a missing dependency.
+      placeholder: none
+
+  - type: input
+    id: platform
+    attributes:
+      label: OS and Python version
+      placeholder: macOS 15.1, Python 3.13
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The full error or traceback.
+      render: shell

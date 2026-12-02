@@ -1,0 +1,54 @@
+name: Feature request
+description: Suggest a capability, format or device
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Pull requests are not being accepted yet (see CONTRIBUTING.md), but
+        requests are welcome and do get picked up.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: >-
+        The testing problem you are trying to solve, not just the feature.
+        Knowing the goal often surfaces a better fit.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you have in mind
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - New file format
+        - Barcode or visual delivery
+        - Audio delivery
+        - Hardware device
+        - Payload library or encoding
+        - Hosting / serve
+        - MCP server
+        - Interactive session or CLI
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      description: >-
+        Per CONTRIBUTING.md, requests that only add evasion of defensive
+        controls, or that target systems indiscriminately, are declined.
+      options:
+        - label: This is for authorised security testing.
+          required: true

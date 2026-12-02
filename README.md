@@ -43,6 +43,9 @@ transcript.
 ❯ tutorial 3        # jump to one
 ```
 
+The same ground is covered as a readable reference in
+[docs/TUTORIAL.md](docs/TUTORIAL.md).
+
 Entering a command with no arguments opens it as a context, so you can drop
 the prefix:
 
@@ -203,12 +206,27 @@ pistudio theme matrix           # switch
 pistudio theme preview studio   # preview without switching
 ```
 
+## Documentation
+
+| Document | Covers |
+|---|---|
+| [Tutorial](docs/TUTORIAL.md) | Hands-on walkthrough from install to first payloads |
+| [Studio reference](docs/STUDIO.md) | Every command, flag and interactive context |
+| [Encoding](docs/encoding.md) | Invisible, confusable and directional text transforms |
+| [Bash Bunny and Rubber Ducky](docs/hak5.md) | Hak5 device setup and payload deployment |
+| [Flipper Zero](docs/flipper.md) | Firmware, BadUSB, NFC and BLE delivery |
+| [Flipper bridge protocol](docs/flipper-bridge-protocol.md) | Serial line protocol between host and firmware |
+
+Contributor-facing docs: [CONTRIBUTING.md](CONTRIBUTING.md) and
+[SECURITY.md](SECURITY.md).
+
 ## Notes
 
 - `edge-tts` sends text to a Microsoft endpoint. It is the one feature that is
   not local — pre-generate audio if you need to work offline.
 - `pistudio serve` binds to `127.0.0.1` by default. `--host 0.0.0.0` exposes a
   payload server to your whole network; don't do that on a network you don't trust.
+
 ## Third-party tools and attribution
 
 Two of the strongest generators here are other people's research. The studio
