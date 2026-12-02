@@ -9,12 +9,20 @@ import logging
 import os
 import tempfile
 import threading
-import time
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from pistudio.serve.registry import PayloadRegistry, get_registry
+
+if TYPE_CHECKING:
+    # Both are imported lazily at their call sites -- uvicorn to stay off the
+    # import path, NgrokTunnel because pyngrok is an optional extra. Naming
+    # the types here keeps the attributes checkable without paying either
+    # import at runtime.
+    import uvicorn
+
+    from pistudio.serve.tunnel import NgrokTunnel
 
 logger = logging.getLogger(__name__)
 
@@ -149,13 +157,20 @@ class PayloadServer:
         self.ngrok_authtoken = ngrok_authtoken
         self.ngrok_region = ngrok_region
         self.ngrok_domain = ngrok_domain
-        self._tunnel: object | None = None
+        self._tunnel: NgrokTunnel | None = None
 
         self.is_running = False
-        self._server: object | None = None
+        self._server: uvicorn.Server | None = None
         self._thread: threading.Thread | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._temp_cert_dir: str | None = None
+        # Carries a startup failure back across the thread boundary: an
+        # exception raised in the server thread cannot reach start()'s caller
+        # on its own. `_startup_done` is set only after `_startup_error` has
+        # been written, so waiting on it orders the two -- a thread that has
+        # stopped being alive has not necessarily published its result yet.
+        self._startup_error: BaseException | None = None
+        self._startup_done = threading.Event()
 
     @property
     def url(self) -> str:
@@ -194,6 +209,8 @@ class PayloadServer:
             self.key_path = os.path.join(self._temp_cert_dir, "key.pem")
             _generate_self_signed_cert(self.cert_path, self.key_path)
 
+        self._startup_error = None
+        self._startup_done.clear()
         self._thread = threading.Thread(
             target=self._run_server,
             daemon=True,
@@ -201,12 +218,20 @@ class PayloadServer:
         )
         self._thread.start()
 
-        # Wait for server to be ready
-        deadline = time.monotonic() + 10.0
-        while not self.is_running and time.monotonic() < deadline:
-            time.sleep(0.1)
+        # `_startup_done` is set on both outcomes -- once the socket is bound,
+        # or once the thread has recorded why it could not bind. A failed bind
+        # is known to the OS at once, so this reports it immediately instead
+        # of stalling for the full deadline. Polling `is_alive()` instead
+        # would race: a thread can stop being alive before its handler has
+        # published the error.
+        self._startup_done.wait(timeout=10.0)
 
         if not self.is_running:
+            if self._startup_error is not None:
+                raise RuntimeError(
+                    f"Inject server failed to start on {self.host}:{self.port} "
+                    f"(port already in use, or the address is not available)"
+                ) from self._startup_error
             raise RuntimeError("Inject server failed to start within 10 seconds")
 
         _active_server = self
@@ -228,12 +253,8 @@ class PayloadServer:
                 logger.warning(f"Error stopping ngrok tunnel: {e}")
             self._tunnel = None
 
-        if self._server:
-            import uvicorn
-
-            server = self._server
-            if isinstance(server, uvicorn.Server):
-                server.should_exit = True
+        if self._server is not None:
+            self._server.should_exit = True
 
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=5.0)
@@ -549,11 +570,40 @@ class PayloadServer:
         asyncio.set_event_loop(loop)
         self._loop = loop
 
+        async def _serve_and_signal() -> None:
+            """Serve, flipping `is_running` only once the socket is bound.
+
+            Setting the flag before `serve()` reported success while the bind
+            was still pending, so a caller could be handed a URL for a server
+            that was about to die.
+            """
+            server = self._server
+            if server is None:
+                raise RuntimeError("Inject server was not configured before serving")
+            serving = asyncio.ensure_future(server.serve())
+            while not serving.done() and not server.started:
+                await asyncio.sleep(0.01)
+            if server.started:
+                self.is_running = True
+                self._startup_done.set()
+            await serving
+
         try:
-            self.is_running = True
-            loop.run_until_complete(self._server.serve())
-        except Exception:
-            logger.exception("Inject server error")
+            loop.run_until_complete(_serve_and_signal())
+        except BaseException as exc:
+            # uvicorn calls sys.exit() when it cannot bind, which raises
+            # SystemExit -- a BaseException, so a plain `except Exception`
+            # would let it escape as an unhandled thread exception and leave
+            # start() waiting out its full deadline for a failure already
+            # known. Record it so start() can re-raise immediately.
+            self._startup_error = exc
+            if isinstance(exc, SystemExit):
+                logger.error(f"Inject server failed to start on {self.host}:{self.port}")
+            else:
+                logger.exception("Inject server error")
         finally:
             self.is_running = False
+            # Signalled last, so a waiter that sees it is guaranteed to see
+            # whatever `_startup_error` was set to above.
+            self._startup_done.set()
             loop.close()
