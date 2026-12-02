@@ -1,0 +1,50 @@
+# Run with `prek run` (or `pre-commit run`); install once with `prek install`.
+# These mirror the commands in CONTRIBUTING.md and the CI lint job, so a
+# clean hook run means the lint job will pass.
+#
+# The test suite is deliberately not a hook: it takes ~30s and CI runs it on
+# every push. Hooks stay fast enough that people leave them enabled.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.4
+    hooks:
+      - id: ruff
+        name: ruff (lint)
+        args: [--fix]
+        files: ^(pistudio|tests)/
+      - id: ruff-format
+        name: ruff (format)
+        files: ^(pistudio|tests)/
+
+  # The MCP server is a separate project with its own pinned ruff version.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.0
+    hooks:
+      - id: ruff
+        name: ruff (lint, mcp)
+        args: [--fix]
+        files: ^mcp/(src|tests)/
+      - id: ruff-format
+        name: ruff (format, mcp)
+        files: ^mcp/(src|tests)/
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      # Generated payloads and carrier audio are legitimately large; this
+      # catches an accidental venv or capture file, not package data.
+      - id: check-added-large-files
+        args: [--maxkb=2048]
+      - id: check-merge-conflict
+      # Payload text is data and may contain anything, but a private key in
+      # a commit is always a mistake.
+      - id: detect-private-key
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
