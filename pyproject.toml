@@ -35,7 +35,7 @@ classifiers = [
 # gracefully rather than failing at import time.
 dependencies = [
     "pydantic >= 2.10, < 3",
-    "rich >= 13.7, < 14",
+    "rich>=13.7,<16",
     "prompt-toolkit >= 3.0, < 4",
     "uvicorn >= 0.30, < 1",
     "starlette >= 0.38, < 1",
