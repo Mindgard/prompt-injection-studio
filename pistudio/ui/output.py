@@ -194,7 +194,9 @@ class ShellOutput:
             self._print_err(f"ERROR: {msg}")
         else:
             icon = self._icon("\u2717", "[ERR]")
-            self.err_console.print(f"[{active_theme().error}]{icon}[/] {_escape_markup(msg)}")
+            # Unwrapped like _print_err: errors carry install requirements and
+            # paths that must survive copy-paste intact.
+            self.err_console.print(f"[{active_theme().error}]{icon}[/] {_escape_markup(msg)}", soft_wrap=True)
 
     def info(self, msg: str) -> None:
         """Emit an informational message (ℹ / INFO:).  Suppressed in JSON mode."""

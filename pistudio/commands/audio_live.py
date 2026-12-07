@@ -67,7 +67,7 @@ def _print_hint(shell: StudioProtocol, style: str) -> None:
     from pistudio.acoustic import install_hint
 
     for line in install_hint().splitlines():
-        shell.console.print(f"  [{style}]{escape(line)}[/]")
+        shell.console.print(f"  [{style}]{escape(line)}[/]", soft_wrap=True)
 
 
 def handle_live(shell: StudioProtocol, args: list[str]) -> None:

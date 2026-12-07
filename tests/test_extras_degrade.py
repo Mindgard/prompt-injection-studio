@@ -232,3 +232,18 @@ def test_every_hinted_extra_is_declared():
     assert hinted, "expected the scan to find hint calls"
     undeclared = sorted((extra, path) for extra, path in hinted if extra not in declared)
     assert not undeclared, f"hints name undeclared extras: {undeclared}"
+
+
+@pytest.mark.parametrize(
+    ("command", "args", "extra"),
+    [("file", ["list"], "embed-all"), ("audio", ["tts-wav", "x", "--output", "x.wav"], "embed-audio-tts")],
+)
+def test_requirement_is_not_wrapped_on_a_narrow_console(studio, without_modules, command, args, extra):
+    """Rich hard-wraps at the console width; a newline inside the quoted requirement breaks copy-paste."""
+    from pistudio.commands import get_command
+
+    without_modules("edge_tts")
+    studio.console.width = 40
+    get_command(command).execute(studio, args)
+    raw = _ANSI.sub("", studio.buf.getvalue())
+    assert f"'prompt-injection-studio[{extra}] @ git+https://github.com/Mindgard/prompt-injection-studio'" in raw

@@ -53,7 +53,7 @@ def print_extras_footer(shell: StudioProtocol, extras: tuple[str, ...]) -> None:
     muted = active_theme().muted
     shell.console.print(f"  [{muted}]Formats marked (needs \\[extra]) are not installed. Requirements:[/]")
     for extra in extras:
-        shell.console.print(f"    [{muted}]{escape(requirement(extra))}[/]")
+        shell.console.print(f"    [{muted}]{escape(requirement(extra))}[/]", soft_wrap=True)
     shell.console.print(f"  [{muted}]{escape(README_POINTER)}[/]\n")
 
 
