@@ -72,7 +72,7 @@ acoustic = ["sounddevice >= 0.4, < 1", "numpy >= 1.24, < 2"]
 # Decodes generated codes to prove they scan; printing itself needs only CUPS.
 verify = ["zxing-cpp >= 2.2", "Pillow >= 10.0, < 12"]
 ngrok = ["pyngrok >= 7.0, < 8"]
-llm = ["pydantic-ai-slim[openai] >= 0.1, < 2", "openai >= 1.16"]
+llm = ["pydantic-ai-slim[openai]>=0.1,<3", "openai >= 1.16"]
 
 embed-all = [
     "prompt-injection-studio[embed,embed-extra,embed-notebook,embed-audio,embed-audio-tts]",
