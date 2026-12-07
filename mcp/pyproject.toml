@@ -22,7 +22,7 @@ keywords = ["mindgard", "mcp", "model-context-protocol", "security", "red-team",
 # physical devices and publish payloads to the network, so an install needs to
 # be reproducible rather than resolving to whatever is newest.
 dependencies = [
-    "mcp==1.30.0",
+    "mcp==2.3.0",
 ]
 
 [project.scripts]
@@ -34,12 +34,12 @@ pistudio-mcp = "pistudio_mcp.server:main"
 # a user's environment.
 [dependency-groups]
 dev = [
-    "ruff == 0.16.0",
-    "pytest == 9.1.1",
-    "pytest-asyncio == 1.4.0",
+    "ruff==0.17.6",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
     "pytest-cov == 7.1.0",
-    "pip-audit == 2.9.0",
-    "ty == 0.0.75",
+    "pip-audit==2.10.1",
+    "ty==0.0.114",
 ]
 
 [tool.uv]
