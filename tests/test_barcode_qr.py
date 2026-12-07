@@ -187,6 +187,36 @@ class TestDefaultOutputPath:
         assert (tmp_path / "custom.png").is_file()
 
 
+class TestStoredBarcodeSize:
+    """`settings set barcode.size` supplies --size; its "" default means unset.
+
+    The default was passed straight to the measurement parser, so every
+    `barcode png` without --size failed for anyone who had never set it.
+    """
+
+    @segno_only
+    def test_a_stored_size_sets_the_printed_width(self, studio, tmp_path):
+        pil = pytest.importorskip("PIL.Image")
+        from pistudio.commands import get_command
+
+        studio.settings.set("barcode.size", "55mm")
+        out = tmp_path / "sized.png"
+        get_command("barcode").execute(studio, ["png", "hello", "--output", str(out)])
+        im = pil.open(out)
+        assert 52.0 < im.size[0] / im.info["dpi"][0] * 25.4 <= 55.0
+
+    @segno_only
+    def test_an_invalid_stored_size_names_the_setting(self, studio, tmp_path):
+        from pistudio.commands import get_command
+
+        studio.settings.set("barcode.size", "wide")
+        out = tmp_path / "x.png"
+        get_command("barcode").execute(studio, ["png", "hello", "--output", str(out)])
+        assert "stored setting barcode.size is invalid" in _out(studio)
+        assert studio.exit_code == 1
+        assert not out.exists()
+
+
 class TestCompletion:
     def test_destinations_complete(self, studio):
         from pistudio.commands.barcode_cmd import BarcodeCommand

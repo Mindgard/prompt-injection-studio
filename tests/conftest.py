@@ -18,6 +18,7 @@ import pytest
 from rich.console import Console
 
 from pistudio.commands import get_command, register_all_commands
+from pistudio.core.settings import Settings
 from pistudio.core.studio import Studio, TargetContext
 from pistudio.ui.output import ShellOutput
 
@@ -60,6 +61,10 @@ def _make_shell(
         plain_mode=plain_mode,
     )
     studio.out = ShellOutput(console, json_mode=json_mode, plain_mode=plain_mode, shell=studio)
+    # The CLI always attaches settings; leaving them None here skipped every
+    # stored-default branch, which is how an empty `barcode.size` default
+    # broke `barcode png` for every user while the suite stayed green.
+    studio.settings = Settings(studio.session_dir)
     return studio, buf
 
 
