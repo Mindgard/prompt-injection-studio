@@ -54,15 +54,19 @@ Pillow just to serve a text payload:
 | Extra | Adds |
 |---|---|
 | `embed` | PDF, DOCX, PPTX, XLSX, PNG/JPEG |
+| `embed-extra` | TTF fonts, 3D models |
+| `embed-notebook` | Jupyter notebooks |
 | `embed-audio` | MP3/FLAC metadata, MIDI |
 | `embed-audio-tts` | text-to-speech (Edge TTS) |
-| `embed-audio-adv` | ultrasonic, steganography, spectrogram |
+| `embed-audio-adv` | ultrasonic, spectrogram |
+| `embed-video` | MP4 video |
 | `barcode` | DataMatrix, PDF417, Aztec (also needs Ghostscript) |
 | `hardware` | serial device support (Flipper, Hak5, …) |
+| `acoustic` | live playback through a speaker (also needs PortAudio) |
 | `verify` | decode generated codes to prove they scan |
 | `ngrok` | public tunnels for hosted payloads |
 | `llm` | LLM-generated payloads |
-| `all` | everything |
+| `all` | everything above except `embed-video` and `acoustic` |
 
 Add extras by reinstalling with them requested (there is no PyPI package, so
 the git URL is always part of the requirement):
@@ -74,9 +78,13 @@ uv tool install --reinstall 'prompt-injection-studio[embed,barcode] @ git+https:
 # Existing project
 uv add 'prompt-injection-studio[embed,barcode] @ git+https://github.com/Mindgard/prompt-injection-studio'
 
-# From a clone
+# From a clone, inside a virtualenv (`uv venv` creates one)
 uv pip install -e '.[embed,barcode]'
 ```
+
+The extras you name **replace** the ones already installed, so list every
+extra you want to keep. Asking for `[barcode]` on an install that has
+`[embed]` removes the PDF and image writers.
 
 If a format's dependency is missing, the tool lists it as **unavailable with an
 install hint** instead of crashing. `pistudio file list` always works.

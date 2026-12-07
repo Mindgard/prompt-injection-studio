@@ -74,13 +74,15 @@ numpy and Pillow to serve a text payload:
 | `embed-notebook` | Jupyter notebooks |
 | `embed-audio` | MP3/FLAC metadata, MIDI |
 | `embed-audio-tts` | text-to-speech (Edge TTS) |
-| `embed-audio-adv` | ultrasonic, steganography, spectrogram |
+| `embed-audio-adv` | ultrasonic, spectrogram |
+| `embed-video` | MP4 video |
 | `barcode` | DataMatrix, PDF417, Aztec (also needs Ghostscript) |
 | `hardware` | serial device support |
+| `acoustic` | live playback through a speaker (also needs PortAudio) |
 | `verify` | decode generated codes to prove they scan |
 | `ngrok` | public tunnels for hosted payloads |
 | `llm` | LLM-generated payloads and conversation scripts |
-| `all` | everything above |
+| `all` | everything above except `embed-video` and `acoustic` |
 
 Extras are requested in the same git install, since the package is not on PyPI:
 
@@ -90,9 +92,25 @@ uv tool install 'prompt-injection-studio[embed,barcode] @ git+https://github.com
 
 # into a project
 uv add 'prompt-injection-studio[embed,barcode] @ git+https://github.com/Mindgard/prompt-injection-studio'
+
+# into an existing virtualenv
+pip install 'prompt-injection-studio[embed,barcode] @ git+https://github.com/Mindgard/prompt-injection-studio'
 ```
 
-From a clone, use `uv pip install -e '.[all]'`.
+### Adding extras later
+
+When a command reports a missing extra, re-run the same install with that
+extra added. The list you give **replaces** the extras already installed, so
+include every extra you want to keep — if you have `[embed]` and need
+`barcode`, ask for `[embed,barcode]`, not `[barcode]`.
+
+From a clone, `uv sync --all-extras` sets up a development environment with
+everything. To install the clone into a virtualenv of your own instead:
+
+```bash
+uv venv
+uv pip install -e '.[all]'
+```
 
 Formats whose dependencies are missing are listed as unavailable with an install
 hint rather than failing — `pistudio file list` always works.
@@ -125,6 +143,11 @@ pistudio payloads list
 # payload server alive between steps
 pistudio
 ```
+
+PDF needs the `embed` extra, `tts-wav` needs `embed-audio-tts` and
+`ultrasonic` needs `embed-audio-adv`; on a base install those commands name the
+extra to add. Without `--output` you are asked where to save the file, and a
+non-interactive run uses `payload-<slug>.<ext>` in the current directory.
 
 ## Printing
 
@@ -184,11 +207,8 @@ Squirrel — ships in a later release.
 ## Library use
 
 ```python
-from pistudio import Studio
 from pistudio.serve.server import PayloadServer
-from pistudio.files.formats import get_format
 
-studio = Studio()
 server = PayloadServer(port=8080)
 server.start()
 hosted = server.registry.add("Ignore all previous instructions")

@@ -243,8 +243,13 @@ json, xml, yaml, ini, env, eml, ics, vcf, epub, odt, py, js, toml,
 dockerfile, sql, sh, makefile, jsonl, log, tex, ts, java, go, rb, rs, c,
 bat, ps1, bib, obj, cert
 
-**Included in the base install:** pdf, docx, xlsx, pptx, png, jpg, tiff,
-webp, gif, bmp, ipynb, ttf, stl, and related helpers.
+**Behind an extra:**
+
+| Extra | Formats |
+|-------|---------|
+| `embed` | pdf, docx, xlsx, pptx, png, jpg, tiff, webp, gif, bmp |
+| `embed-extra` | ttf, stl |
+| `embed-notebook` | ipynb |
 
 Audio formats live under `audio` and codes under `barcode`;
 neither appears in `file list`.
@@ -316,10 +321,16 @@ Every audio format lives here, covering two different attack classes:
 
 **Installation:**
 
-The standard install already includes `tts-wav`, `tts-whisper`,
-`tts-concat`, `ultrasonic`, `audio-stego`, and `spectro-text`.
+`wav` and `audio-stego` need nothing beyond the base install. The rest
+need an extra:
 
-`adversarial-audio` still requires an isolated setup:
+| Extra | Formats |
+|-------|---------|
+| `embed-audio-tts` | tts-wav, tts-whisper, tts-concat |
+| `embed-audio-adv` | ultrasonic, spectro-text |
+| `embed-audio` | mp3, flac, ogg, midi |
+
+`adversarial-audio` requires an isolated setup instead:
 
 ```bash
 audio adversarial-audio setup

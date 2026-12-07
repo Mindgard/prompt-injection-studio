@@ -24,7 +24,8 @@ shell parses them, so a payload containing `;` or `$(...)` is just text.
 
 ## Prerequisites
 
-1. **Python 3.11+** and **[uv](https://docs.astral.sh/uv/)**.
+1. **Python 3.12+** (the studio's minimum; this server alone runs on 3.11+) and
+   **[uv](https://docs.astral.sh/uv/)**.
 2. **`pistudio`**, installed and runnable. From the studio repository root:
    ```bash
    uv venv && uv pip install -e .
@@ -40,8 +41,8 @@ shell parses them, so a payload containing `;` or `$(...)` is just text.
 
 ```bash
 cd mcp
-uv venv --python 3.13 --seed
-uv pip install -e '.[dev]'      # drop [dev] for runtime only
+uv sync              # runtime + dev tools, into mcp/.venv
+uv sync --no-dev     # runtime only
 ```
 
 ## Configure Claude Desktop
@@ -233,7 +234,7 @@ startup for each risky opt-in that is on.
 ## Develop
 
 ```bash
-uv pip install -e '.[dev]'
+uv sync
 uv run ruff check src tests          # includes flake8-bandit (S) rules
 uv run ruff format --check src tests
 uv run ty check src tests
