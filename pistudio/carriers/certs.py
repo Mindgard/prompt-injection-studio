@@ -168,14 +168,12 @@ def analyse(payload: str, carrier: Carrier = X509_CARRIER) -> CapacityReport:
 
 
 def _require_cryptography():
-    """Import the cryptography x509 modules, or explain what to install."""
-    try:
-        from cryptography import x509
-        from cryptography.hazmat.primitives import hashes, serialization
-        from cryptography.hazmat.primitives.asymmetric import rsa
-        from cryptography.x509.oid import NameOID
-    except ImportError as exc:  # pragma: no cover - cryptography is a base dep
-        raise CertError("The cryptography package is required: pip install 'cryptography>=42,<47'") from exc
+    """Import the cryptography x509 modules on first use rather than at startup."""
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+
     return x509, hashes, serialization, rsa, NameOID
 
 

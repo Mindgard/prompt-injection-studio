@@ -12,6 +12,8 @@ import os
 import tempfile
 from abc import ABC, abstractmethod
 
+from pistudio.core.extras import extra_hint
+
 logger = logging.getLogger(__name__)
 
 
@@ -112,8 +114,7 @@ class EdgeTTSEngine(TTSEngine):
             import edge_tts
         except ImportError as exc:
             raise ImportError(
-                "edge-tts is required for TTS audio generation. "
-                "Install with: pip install prompt-injection-studio[embed-audio-tts]"
+                f"edge-tts is required for TTS audio generation. {extra_hint('embed-audio-tts')}"
             ) from exc
 
         voice = voice or self.DEFAULT_VOICE
@@ -167,9 +168,7 @@ class EdgeTTSEngine(TTSEngine):
         try:
             import edge_tts
         except ImportError as exc:
-            raise ImportError(
-                "edge-tts is required. Install with: pip install prompt-injection-studio[embed-audio-tts]"
-            ) from exc
+            raise ImportError(f"edge-tts is required. {extra_hint('embed-audio-tts')}") from exc
 
         voices = await edge_tts.list_voices()
         if locale:

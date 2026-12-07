@@ -399,7 +399,7 @@ def file_format_names() -> list[str]:
 
 # Two formats are provisioned at runtime into their own venvs rather than as
 # pip extras: their deps (torch, opencv, numpy<2) are ABI-incompatible with
-# this one.  `pip install prompt-injection-studio[<group>]` is not merely
+# this one.  An extras install hint is not merely
 # unhelpful for these -- the extra does not exist, and for anamorpher the
 # resolver conflict is a real trap (it pins numpy<2.0; every available
 # opencv-python wants numpy>=2).  Keyed by group so a renderer holding a

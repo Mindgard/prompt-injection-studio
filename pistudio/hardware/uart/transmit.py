@@ -24,6 +24,8 @@ import logging
 import time
 from dataclasses import dataclass, field
 
+from pistudio.core.extras import extra_hint
+
 __all__ = ["LINE_ENDINGS", "UartError", "UartResult", "UartSettings", "send_payload"]
 
 logger = logging.getLogger(__name__)
@@ -98,9 +100,7 @@ def _open(settings: UartSettings):
     try:
         import serial
     except ImportError as exc:
-        raise UartError(
-            "pyserial is not installed. Install with: pip install 'prompt-injection-studio[hardware]'"
-        ) from exc
+        raise UartError(f"pyserial is not installed. {extra_hint('hardware')}") from exc
 
     try:
         return serial.Serial(

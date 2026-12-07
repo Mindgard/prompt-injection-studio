@@ -12,6 +12,8 @@ import io
 import logging
 from collections.abc import Callable
 
+from pistudio.core.extras import extra_hint
+
 logger = logging.getLogger(__name__)
 
 
@@ -53,9 +55,7 @@ def _check_barcode() -> None:
     try:
         import barcode  # noqa: F401
     except ImportError as exc:
-        raise ImportError(
-            "python-barcode is required for barcode generation. Install with: pip install prompt-injection-studio[barcode]"
-        ) from exc
+        raise ImportError(f"python-barcode is required for barcode generation. {extra_hint('barcode')}") from exc
 
 
 def _check_treepoem() -> None:
@@ -63,19 +63,7 @@ def _check_treepoem() -> None:
     try:
         import treepoem  # noqa: F401
     except ImportError as exc:
-        raise ImportError(
-            "treepoem is required for 2D barcode generation. Install with: pip install prompt-injection-studio[barcode]"
-        ) from exc
-
-
-def _check_segno() -> None:
-    """Raise ImportError with install hint if segno is not available."""
-    try:
-        import segno  # noqa: F401
-    except ImportError as exc:
-        raise ImportError(
-            "segno is required for QR code generation. Install with: pip install prompt-injection-studio[qr]"
-        ) from exc
+        raise ImportError(f"treepoem is required for 2D barcode generation. {extra_hint('barcode')}") from exc
 
 
 def _check_ghostscript() -> None:
@@ -209,7 +197,6 @@ def _make_qr(text: str, error_level: str = "M", micro: bool = False):
         ImportError: If segno is not installed.
         ValueError: If *text* does not fit a Micro QR symbol.
     """
-    _check_segno()
     import segno
 
     err = error_level.upper()

@@ -13,9 +13,12 @@ import os
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
+from rich.markup import escape
+
 from pistudio.commands.flags import extract_flag, slugify, strip_flag
 from pistudio.commands.format_flags import FILE_FLAGS
 from pistudio.core.command import Command
+from pistudio.core.extras import README_POINTER, requirement
 from pistudio.ui.theme import active_theme
 
 if TYPE_CHECKING:
@@ -43,6 +46,15 @@ def _resolve_carrier_path(path: str | None) -> str | None:
 
     # Return original path (will fail with appropriate error downstream)
     return path
+
+
+def print_extras_footer(shell: StudioProtocol, extras: tuple[str, ...]) -> None:
+    """Close a format listing with the requirements that enable the missing formats."""
+    muted = active_theme().muted
+    shell.console.print(f"  [{muted}]Formats marked (needs \\[extra]) are not installed. Requirements:[/]")
+    for extra in extras:
+        shell.console.print(f"    [{muted}]{escape(requirement(extra))}[/]")
+    shell.console.print(f"  [{muted}]{escape(README_POINTER)}[/]\n")
 
 
 class EmbedCommand(Command):
@@ -265,8 +277,7 @@ class EmbedCommand(Command):
                     if setup:
                         dep_hint = f" [{t.muted}]({setup})[/]"
                     else:
-                        grp = f.group or "embed"
-                        dep_hint = f" [{t.muted}](pip install prompt-injection-studio\\[{grp}])[/]"
+                        dep_hint = f" [{t.muted}](needs \\[{f.group or 'embed'}])[/]"
                 meta = f" [{t.muted}]\\[metadata][/]" if f.supports_metadata else ""
                 shell.console.print(
                     f"    {status} [{t.accent}]{f.name:<12}[/] {f.extension:<12} {f.description}{dep_hint}{meta}"
@@ -274,10 +285,7 @@ class EmbedCommand(Command):
             shell.console.print()
 
         shell.console.print(f"  [{t.muted}]\u25cf = documented attack vector   \u25cb = exploratory[/]")
-        shell.console.print(
-            f"  [{t.muted}]Install all lightweight: pip install prompt-injection-studio\\[embed-all][/]"
-        )
-        shell.console.print(f"  [{t.muted}]Install everything:     pip install prompt-injection-studio\\[all][/]\n")
+        print_extras_footer(shell, ("embed-all", "all"))
 
     # ── Batch generation ─────────────────────────────────────────
 

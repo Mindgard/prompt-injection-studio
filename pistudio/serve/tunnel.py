@@ -12,6 +12,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+from pistudio.core.extras import extra_hint
+
 logger = logging.getLogger(__name__)
 
 # ── Module-level tunnel status ────────────────────────────────────
@@ -138,9 +140,7 @@ class NgrokTunnel:
             raise RuntimeError("Tunnel is already running")
 
         if not _check_ngrok_deps():
-            raise ImportError(
-                "pyngrok is required for ngrok tunneling. Install with: pip install 'prompt-injection-studio[ngrok]'"
-            )
+            raise ImportError(f"pyngrok is required for ngrok tunneling. {extra_hint('ngrok')}")
 
         from pyngrok import conf, ngrok
 

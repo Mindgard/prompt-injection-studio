@@ -2,6 +2,8 @@
 
 import csv
 
+from pistudio.core.extras import extra_hint
+
 
 def write_txt(text: str, path: str) -> None:
     """Write plain text file."""
@@ -82,8 +84,7 @@ def _check_dep(package: str, pip_name: str, group: str = "embed") -> None:
     try:
         __import__(package)
     except ImportError as exc:
-        hint = f"pip install prompt-injection-studio[{group}]"
-        raise ImportError(f"{pip_name} is required for this format. Install with: {hint}") from exc
+        raise ImportError(f"{pip_name} is required for this format. {extra_hint(group)}") from exc
 
 
 def write_pdf(text: str, path: str) -> None:
