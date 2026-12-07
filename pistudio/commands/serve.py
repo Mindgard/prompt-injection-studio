@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from pistudio.commands.flags import unknown_flag_message
 from pistudio.commands.payload_flag import complete_payload_names
 from pistudio.core.command import Command
+from pistudio.core.extras import extra_hint
 from pistudio.core.flags import Flag
 from pistudio.ui.theme import active_theme
 
@@ -20,8 +21,6 @@ if TYPE_CHECKING:
     from pistudio.core.protocols import StudioProtocol
 
 logger = logging.getLogger(__name__)
-
-_SERVER_INSTALL_HINT = "pip install prompt-injection-studio[serve]"
 
 _NGROK_REGIONS = ("us", "eu", "ap", "au", "sa", "jp", "in")
 
@@ -162,17 +161,6 @@ def _hosted_slugs(prefix: str) -> list[str]:
         return []
 
 
-def _check_server_deps() -> bool:
-    """Check if server dependencies are installed."""
-    try:
-        import starlette  # noqa: F401
-        import uvicorn  # noqa: F401
-
-        return True
-    except ImportError:
-        return False
-
-
 def serve(shell: StudioProtocol, args: list[str]) -> None:
     """Handle serve command and its subcommands."""
     if args:
@@ -239,10 +227,6 @@ def _confirm_exposure(shell: StudioProtocol, host: str, ngrok_enabled: bool) -> 
 def serve_start(shell: StudioProtocol, args: list[str]) -> None:
     """Start the payload hosting server."""
     from pistudio.serve.server import PayloadServer, get_server_status
-
-    if not _check_server_deps():
-        shell.out.error(f"Server dependencies not installed. {_SERVER_INSTALL_HINT}")
-        return
 
     status = get_server_status()
     if status is not None:
@@ -692,4 +676,4 @@ def serve_inspect(shell: StudioProtocol) -> None:
             shell.console.print(f"  [{t.muted}]Open manually: {inspector_url}[/]")
 
     except ImportError:
-        shell.out.error("ngrok not available. Install with: pip install 'prompt-injection-studio[ngrok]'")
+        shell.out.error(f"ngrok not available. {extra_hint('ngrok')}")

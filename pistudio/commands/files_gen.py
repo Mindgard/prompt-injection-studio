@@ -16,6 +16,19 @@ if TYPE_CHECKING:
     from pistudio.files.formats.types import FileFormat
 
 
+def missing_dependency_message(fmt: FileFormat) -> str | None:
+    """Explain what *fmt* still needs installed, or return None if it is ready to write."""
+    from pistudio.core.extras import extra_hint
+    from pistudio.files.formats import is_format_available, setup_command
+
+    if is_format_available(fmt):
+        return None
+    setup = setup_command(fmt)
+    if setup:
+        return f"{fmt.name} needs a one-time setup. Run: pistudio {setup}"
+    return f"{fmt.name} needs {fmt.requires}. {extra_hint(fmt.group)}"
+
+
 def generate_file(  # noqa: C901
     shell: StudioProtocol,
     fmt: FileFormat,
@@ -41,6 +54,14 @@ def generate_file(  # noqa: C901
     wrong = unsupported_flags(fmt.name, args)
     if wrong:
         shell.out.error(explain_unsupported(fmt.name, wrong))
+        return
+
+    # Also before anything prompts: asking for a payload or a filename and then
+    # reporting a missing extra wastes the answer, and without a terminal the
+    # prompt hits EOF and the missing extra is never reported at all.
+    missing = missing_dependency_message(fmt)
+    if missing:
+        shell.out.error(missing)
         return
 
     t = active_theme()

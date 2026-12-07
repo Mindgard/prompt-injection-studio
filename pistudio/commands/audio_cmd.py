@@ -212,6 +212,7 @@ class AudioCommand(Command):
         """List the audio formats, split by what they attack."""
         import json
 
+        from pistudio.commands.files import print_extras_footer
         from pistudio.files.formats import FORMAT_REGISTRY, is_format_available, setup_command
 
         t = active_theme()
@@ -264,15 +265,12 @@ class AudioCommand(Command):
                     if setup:
                         hint = f" [{t.muted}]({setup})[/]"
                     else:
-                        grp = f.group or "embed-audio"
-                        hint = f" [{t.muted}](pip install prompt-injection-studio\\[{grp}])[/]"
+                        hint = f" [{t.muted}](needs \\[{f.group or 'embed-audio'}])[/]"
                 shell.console.print(f"    {status} [{t.accent}]{f.name:<18}[/] {f.extension:<7} {f.description}{hint}")
             shell.console.print()
 
         shell.console.print(f"  [{t.muted}]● = documented attack vector   ○ = exploratory[/]")
-        shell.console.print(
-            f"  [{t.muted}]Install TTS support: pip install prompt-injection-studio\\[embed-audio-tts][/]\n"
-        )
+        print_extras_footer(shell, ("embed-audio-tts", "embed-audio-adv", "embed-audio"))
 
     # ── Tab completion ────────────────────────────────────────────
 

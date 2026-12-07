@@ -182,7 +182,7 @@ class Studio:
         with self.console.status(message, spinner="dots") as status:
             yield status
 
-    def _can_prompt(self) -> bool:
+    def can_prompt(self) -> bool:
         """Whether there is a usable input channel for an interactive question.
 
         The REPL's ``PromptSession`` owns its own terminal handle and works
@@ -224,7 +224,7 @@ class Studio:
         """
         if self.assume_yes:
             return True
-        if not self._can_prompt():
+        if not self.can_prompt():
             self.out.error(f"{question} needs confirmation. Re-run with --yes to proceed non-interactively.")
             return False
         try:
@@ -244,7 +244,7 @@ class Studio:
         """
         if self.assume_yes:
             return True
-        if not self._can_prompt():
+        if not self.can_prompt():
             self.out.error(f"{question} needs confirmation. Re-run with --yes to proceed non-interactively.")
             return False
         try:
@@ -262,7 +262,7 @@ class Studio:
         these: there is no safe default value to invent, so a non-interactive
         caller gets None and the command reports what it needed.
         """
-        if not self._can_prompt():
+        if not self.can_prompt():
             return None
         try:
             ask = self.session.prompt if self.session is not None else input
@@ -278,7 +278,7 @@ class Studio:
             terminal (a pipe, or CI) this returns True immediately rather
             than blocking on input that will never arrive.
         """
-        if not self._can_prompt():
+        if not self.can_prompt():
             return True
         ask = self.session.prompt if self.session is not None else input
         try:

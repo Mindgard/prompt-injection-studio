@@ -225,6 +225,10 @@ class TestAudioNamesMatchFormats:
 
     def test_audio_format_runs_through_to_the_writer(self, studio, tmp_path):
         from pistudio.commands import get_command
+        from pistudio.files.formats import get_format, is_format_available
+
+        if not is_format_available(get_format("spectro-text")):
+            pytest.skip("spectro-text needs the embed-audio-adv extra")
 
         out = tmp_path / "s.png"
         get_command("audio").execute(studio, ["spectro-text", "test", "--output", str(out)])

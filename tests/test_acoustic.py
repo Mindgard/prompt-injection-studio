@@ -289,6 +289,10 @@ class TestLiveDeliveryMergedIntoAudio:
 
     def test_the_format_named_ultrasonic_still_writes_a_file(self, studio, tmp_path):
         """`audio ultrasonic` is the file format; `audio live ultrasonic` is playback."""
+        from pistudio.files.formats import get_format, is_format_available
+
+        if not is_format_available(get_format("ultrasonic")):
+            pytest.skip("ultrasonic needs the embed-audio-adv extra")
         out = tmp_path / "u.wav"
         self._run(studio, ["ultrasonic", "hello", "--output", str(out)])
         assert out.is_file()

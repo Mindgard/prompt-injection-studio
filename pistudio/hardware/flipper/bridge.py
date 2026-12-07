@@ -5,7 +5,7 @@ Speaks the line-based text protocol recorded in
 only: the firmware lives in a separate repository and the protocol has not
 been checked against it, so where the two disagree the firmware is right.
 
-Requires ``pyserial`` (``pip install pyserial``).
+Requires ``pyserial``, from the ``hardware`` extra.
 """
 
 import json

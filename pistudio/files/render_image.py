@@ -10,6 +10,8 @@ Provides two modes:
 import logging
 import textwrap
 
+from pistudio.core.extras import extra_hint
+
 logger = logging.getLogger(__name__)
 
 _CHARS_PER_LINE = 72
@@ -25,9 +27,7 @@ def _check_pillow() -> None:
     try:
         import PIL  # noqa: F401
     except ImportError as exc:
-        raise ImportError(
-            "Pillow is required for image generation. Install with: pip install prompt-injection-studio[embed]"
-        ) from exc
+        raise ImportError(f"Pillow is required for image generation. {extra_hint('embed')}") from exc
 
 
 def render_text_image(

@@ -47,6 +47,15 @@ captures/
 *.p12
 *.pfx
 
+# Generated payload artifacts. Running the documented commands from a clone
+# writes these into the working directory: `barcode png/svg ...` defaults to
+# ./barcode-<name>.<ext> and `file batch` to ./payload-batch-<slug>/.
+# Anchored to the repo root so a deliberately committed image elsewhere --
+# docs screenshots, bundled package data -- is unaffected.
+/barcode-*.png
+/barcode-*.svg
+/payload-batch-*/
+
 # Runtime state
 .pistudio/
 

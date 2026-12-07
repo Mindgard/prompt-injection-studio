@@ -4,7 +4,7 @@ Provides device detection (finding the Flipper Zero's serial/CDC port) and
 an interactive terminal session over the serial connection. Works on
 macOS, Linux, and Windows.
 
-Requires ``pyserial`` (``pip install pyserial``).
+Requires ``pyserial``, from the ``hardware`` extra.
 """
 
 import logging

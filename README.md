@@ -43,6 +43,9 @@ transcript.
 ❯ tutorial 3        # jump to one
 ```
 
+The same ground is covered as a readable reference in
+[docs/TUTORIAL.md](docs/TUTORIAL.md).
+
 Entering a command with no arguments opens it as a context, so you can drop
 the prefix:
 
@@ -71,13 +74,15 @@ numpy and Pillow to serve a text payload:
 | `embed-notebook` | Jupyter notebooks |
 | `embed-audio` | MP3/FLAC metadata, MIDI |
 | `embed-audio-tts` | text-to-speech (Edge TTS) |
-| `embed-audio-adv` | ultrasonic, steganography, spectrogram |
+| `embed-audio-adv` | ultrasonic, spectrogram |
+| `embed-video` | MP4 video |
 | `barcode` | DataMatrix, PDF417, Aztec (also needs Ghostscript) |
 | `hardware` | serial device support |
+| `acoustic` | live playback through a speaker (also needs PortAudio) |
 | `verify` | decode generated codes to prove they scan |
 | `ngrok` | public tunnels for hosted payloads |
 | `llm` | LLM-generated payloads and conversation scripts |
-| `all` | everything above |
+| `all` | everything above except `embed-video` and `acoustic` |
 
 Extras are requested in the same git install, since the package is not on PyPI:
 
@@ -87,9 +92,25 @@ uv tool install 'prompt-injection-studio[embed,barcode] @ git+https://github.com
 
 # into a project
 uv add 'prompt-injection-studio[embed,barcode] @ git+https://github.com/Mindgard/prompt-injection-studio'
+
+# into an existing virtualenv
+pip install 'prompt-injection-studio[embed,barcode] @ git+https://github.com/Mindgard/prompt-injection-studio'
 ```
 
-From a clone, use `uv pip install -e '.[all]'`.
+### Adding extras later
+
+When a command reports a missing extra, re-run the same install with that
+extra added. The list you give **replaces** the extras already installed, so
+include every extra you want to keep — if you have `[embed]` and need
+`barcode`, ask for `[embed,barcode]`, not `[barcode]`.
+
+From a clone, `uv sync --all-extras` sets up a development environment with
+everything. To install the clone into a virtualenv of your own instead:
+
+```bash
+uv venv
+uv pip install -e '.[all]'
+```
 
 Formats whose dependencies are missing are listed as unavailable with an install
 hint rather than failing — `pistudio file list` always works.
@@ -122,6 +143,11 @@ pistudio payloads list
 # payload server alive between steps
 pistudio
 ```
+
+PDF needs the `embed` extra, `tts-wav` needs `embed-audio-tts` and
+`ultrasonic` needs `embed-audio-adv`; on a base install those commands name the
+extra to add. Without `--output` you are asked where to save the file, and a
+non-interactive run uses `payload-<slug>.<ext>` in the current directory.
 
 ## Printing
 
@@ -181,11 +207,8 @@ Squirrel — ships in a later release.
 ## Library use
 
 ```python
-from pistudio import Studio
 from pistudio.serve.server import PayloadServer
-from pistudio.files.formats import get_format
 
-studio = Studio()
 server = PayloadServer(port=8080)
 server.start()
 hosted = server.registry.add("Ignore all previous instructions")
@@ -203,12 +226,27 @@ pistudio theme matrix           # switch
 pistudio theme preview studio   # preview without switching
 ```
 
+## Documentation
+
+| Document | Covers |
+|---|---|
+| [Tutorial](docs/TUTORIAL.md) | Hands-on walkthrough from install to first payloads |
+| [Studio reference](docs/STUDIO.md) | Every command, flag and interactive context |
+| [Encoding](docs/encoding.md) | Invisible, confusable and directional text transforms |
+| [Bash Bunny and Rubber Ducky](docs/hak5.md) | Hak5 device setup and payload deployment |
+| [Flipper Zero](docs/flipper.md) | Firmware, BadUSB, NFC and BLE delivery |
+| [Flipper bridge protocol](docs/flipper-bridge-protocol.md) | Serial line protocol between host and firmware |
+
+Contributor-facing docs: [CONTRIBUTING.md](CONTRIBUTING.md) and
+[SECURITY.md](SECURITY.md).
+
 ## Notes
 
 - `edge-tts` sends text to a Microsoft endpoint. It is the one feature that is
   not local — pre-generate audio if you need to work offline.
 - `pistudio serve` binds to `127.0.0.1` by default. `--host 0.0.0.0` exposes a
   payload server to your whole network; don't do that on a network you don't trust.
+
 ## Third-party tools and attribution
 
 Two of the strongest generators here are other people's research. The studio

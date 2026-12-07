@@ -224,8 +224,13 @@ def _parse_args(shell: StudioProtocol, args: list[str], terminal: bool) -> Barco
             # flags already allow for -- read it defensively rather than
             # requiring every caller to carry a settings store.
             settings = getattr(shell, "settings", None)
-            if settings is not None:
-                opts.size_mm = _parse_size(settings.get("barcode.size"))
+            stored = settings.get("barcode.size") if settings is not None else ""
+            # The declared default is "" -- unset, not a measurement.
+            if stored:
+                try:
+                    opts.size_mm = _parse_size(stored)
+                except FlagError as exc:
+                    raise FlagError(f"The stored setting barcode.size is invalid: {exc}") from None
         # Height means lines of text in the terminal and millimetres in a file,
         # so it is read against whichever destination is running.
         if "--height" in parsed.given:

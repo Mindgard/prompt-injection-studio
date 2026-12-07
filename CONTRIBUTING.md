@@ -17,7 +17,7 @@ If a CLA is put in place later, this section will say so.
 ## Setup
 
 ```bash
-git clone --recurse-submodules https://github.com/Mindgard/prompt-injection-studio
+git clone https://github.com/Mindgard/prompt-injection-studio
 cd prompt-injection-studio
 uv sync --all-extras
 ```
@@ -25,6 +25,13 @@ uv sync --all-extras
 `uv sync` on its own gives a bare-user environment (base package plus dev
 tools), where the optional-generator tests skip — useful for checking a minimal
 install still works. `--all-extras` installs everything so nothing skips.
+
+The Flipper Zero firmware is a separate repository. Clone it only if you are
+working on the device side:
+
+```bash
+git clone https://github.com/Mindgard/flipperzero-prompt-injection-field-kit.git vendor/flipper-field-kit
+```
 
 ## Before opening a PR
 
@@ -43,7 +50,6 @@ elsewhere) and each states its reason with `pytest -rs`.
 
 ```bash
 uv build       # wheel + sdist into dist/
-uv publish     # needs UV_PUBLISH_TOKEN
 ```
 
 The wheel has to carry all bundled package data — the carrier audio and the
@@ -63,8 +69,8 @@ Run `uv lock` when dependencies change, and commit the lockfile.
 - **Test behaviour, not implementation.** Cover the error paths too — a
   missing device, a malformed payload, an absent dependency.
 - **Device-side code goes in its own repository.** `pistudio/hardware/`
-  holds the host side only; firmware and on-device apps live in the
-  `vendor/` submodules.
+  holds the host side only; firmware and on-device apps live in their own
+  repositories (see the README's Hardware delivery section).
 
 ## Adding a file format
 

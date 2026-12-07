@@ -22,13 +22,17 @@ keywords = ["mindgard", "mcp", "model-context-protocol", "security", "red-team",
 # physical devices and publish payloads to the network, so an install needs to
 # be reproducible rather than resolving to whatever is newest.
 dependencies = [
-    "mcp == 1.28.1",
+    "mcp==1.30.0",
 ]
 
 [project.scripts]
 pistudio-mcp = "pistudio_mcp.server:main"
 
-[project.optional-dependencies]
+# Dev tooling is a dependency group rather than an extra, matching the root
+# project: `uv sync` installs it locally but it is never published as package
+# metadata, so `pip install pistudio-mcp[dev]` cannot pull a test runner into
+# a user's environment.
+[dependency-groups]
 dev = [
     "ruff == 0.16.0",
     "pytest == 9.1.1",
@@ -37,6 +41,9 @@ dev = [
     "pip-audit == 2.9.0",
     "ty == 0.0.75",
 ]
+
+[tool.uv]
+default-groups = ["dev"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pistudio_mcp"]

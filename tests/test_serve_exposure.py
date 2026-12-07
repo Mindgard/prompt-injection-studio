@@ -64,7 +64,6 @@ class TestConfirmExposure:
 class TestServeStartHonoursTheGate:
     def _start(self, shell, args):
         with (
-            patch("pistudio.commands.serve._check_server_deps", return_value=True),
             patch("pistudio.serve.server.get_server_status", return_value=None),
             patch("pistudio.serve.server.PayloadServer") as server_cls,
         ):

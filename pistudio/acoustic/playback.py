@@ -15,6 +15,8 @@ from __future__ import annotations
 import wave
 from dataclasses import dataclass
 
+from pistudio.core.extras import extra_hint
+
 # Playback needs an output device; the generators it wraps do not.
 PLAYBACK_EXTRA = "acoustic"
 
@@ -48,8 +50,7 @@ def playback_available() -> bool:
 def install_hint() -> str:
     """How to enable playback."""
     return (
-        "Live playback needs sounddevice and a working PortAudio.\n"
-        f"  pip install 'prompt-injection-studio[{PLAYBACK_EXTRA}]'\n"
+        f"Live playback needs sounddevice and a working PortAudio. {extra_hint(PLAYBACK_EXTRA)}\n"
         "Without it, generate a WAV and play it with any audio player:\n"
         '  pistudio audio tts-wav "<payload>" --output payload.wav'
     )

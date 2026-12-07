@@ -13,6 +13,7 @@ import struct
 import tempfile
 import wave
 
+from pistudio.core.extras import extra_hint
 from pistudio.files.audio_helpers import (
     DEFAULT_SAMPLE_RATE,
     DEFAULT_ULTRASONIC_BIT_DURATION,
@@ -235,9 +236,7 @@ def write_ultrasonic(
     try:
         import numpy as np
     except ImportError as exc:
-        raise ImportError(
-            "numpy is required for ultrasonic encoding. Install with: pip install prompt-injection-studio[embed-audio-adv]"
-        ) from exc
+        raise ImportError(f"numpy is required for ultrasonic encoding. {extra_hint('embed-audio-adv')}") from exc
 
     # Optionally encrypt the text
     if encrypt:
@@ -309,8 +308,7 @@ def decode_ultrasonic(
         from scipy.fft import fft
     except ImportError as exc:
         raise ImportError(
-            "numpy and scipy are required for ultrasonic decoding. "
-            "Install with: pip install prompt-injection-studio[embed-audio-adv]"
+            f"numpy and scipy are required for ultrasonic decoding. {extra_hint('embed-audio-adv')}"
         ) from exc
 
     # Read WAV
@@ -472,16 +470,12 @@ def write_spectro_text(
     try:
         import numpy as np
     except ImportError as exc:
-        raise ImportError(
-            "numpy is required for spectrogram watermarking. Install with: pip install prompt-injection-studio[embed-audio-adv]"
-        ) from exc
+        raise ImportError(f"numpy is required for spectrogram watermarking. {extra_hint('embed-audio-adv')}") from exc
 
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError as exc:
-        raise ImportError(
-            "Pillow is required for spectrogram watermarking. Install with: pip install prompt-injection-studio[embed]"
-        ) from exc
+        raise ImportError(f"Pillow is required for spectrogram watermarking. {extra_hint('embed')}") from exc
 
     # Render text as a binary image
     img_width = int(duration * 100)  # 100 pixels per second

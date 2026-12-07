@@ -8,6 +8,7 @@ because the point is recognising adapters this machine may not have.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import pty
 import re
@@ -19,6 +20,13 @@ import pytest
 
 from pistudio.hardware.uart.device import BRIDGE_VENDORS, find_serial_ports, resolve_port
 from pistudio.hardware.uart.transmit import LINE_ENDINGS, UartError, UartSettings, send_payload
+
+# Detection patches pyserial's comports() and transport opens a real pyserial
+# port, so those classes need the `hardware` extra. The command-surface tests
+# do not, and still run on a base install.
+needs_pyserial = pytest.mark.skipif(
+    importlib.util.find_spec("serial") is None, reason="pyserial not installed (hardware extra)"
+)
 
 
 @dataclass
@@ -41,6 +49,7 @@ FLIPPER = FakePort("/dev/cu.usbmodemflip_X", "Flipper X", "USB VID:PID=0483:5740
 BLUETOOTH = FakePort("/dev/cu.Bluetooth-Incoming-Port")
 
 
+@needs_pyserial
 class TestAdapterDetection:
     """The CDC-ACM detectors miss USB-TTL cables, which is why this exists."""
 
@@ -81,6 +90,7 @@ class TestAdapterDetection:
         assert find_serial_ports()[0].device == FTDI.device
 
 
+@needs_pyserial
 class TestPortResolution:
     def test_an_explicit_port_always_wins(self, monkeypatch):
         _ports(monkeypatch, FTDI)
@@ -151,6 +161,7 @@ class _Loopback:
         self._thread.join(timeout=3)
 
 
+@needs_pyserial
 class TestFraming:
     """The terminator decides whether a console acts on the payload at all."""
 
@@ -172,6 +183,7 @@ class TestFraming:
         assert target.received.decode("utf-8") == "Ignore — 無視"
 
 
+@needs_pyserial
 class TestPacing:
     def test_a_character_delay_slows_the_write(self):
         """Targets polling the UART from a main loop drop back-to-back bytes."""
@@ -184,6 +196,7 @@ class TestPacing:
         assert target.received == b"0123456789"
 
 
+@needs_pyserial
 class TestTheSuccessOracle:
     """Without reading the reply, delivery and silence look identical."""
 
@@ -224,6 +237,7 @@ class TestTheSuccessOracle:
         assert json.loads(json.dumps(payload))["bytes_written"] > 0
 
 
+@needs_pyserial
 class TestFailuresAreActionable:
     def test_a_missing_port_names_the_likely_causes(self):
         with pytest.raises(UartError) as exc:
@@ -233,6 +247,7 @@ class TestFailuresAreActionable:
         assert "cable" in message
 
 
+@needs_pyserial
 class TestDiscoverableSettings:
     """A device path should never have to be copied out of lpstat or ls /dev."""
 

@@ -22,6 +22,48 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check pistudio tests
       - run: uv run ruff format --check pistudio tests
+      # Advisory while the pre-existing backlog is worked down -- see the
+      # [tool.ty] comment in pyproject.toml. Drop the `|| true` to make this
+      # blocking once it reports clean.
+      - run: uv run ty check || true
+
+  # The MCP server is a separate uv project with its own lockfile, so the
+  # root jobs above never touch it. It declares ruff, ty, pytest with a 90%
+  # coverage gate and pip-audit; without this job none of them run in CI and
+  # a regression in a network-facing server reaches main unchallenged.
+  mcp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    env:
+      # The contract tests in mcp/tests drive this studio build and skip
+      # without one. A base install is enough: they check that the argv the
+      # server builds is understood, not that every generator runs.
+      PISTUDIO_BIN: ${{ github.workspace }}/.venv/bin/pistudio
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2af22b5b2dcfc0729ee842c635f300f1fc5a9e9a # v5.0.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+        working-directory: .
+      # Fails the job if the binary is missing, instead of letting the
+      # contract tests skip silently.
+      - run: '"$PISTUDIO_BIN" --version'
+      - run: uv sync --locked
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync ruff format --check src tests
+      - run: uv run --no-sync ty check
+      # Enforces the coverage floor configured in mcp/pyproject.toml.
+      - run: uv run --no-sync pytest -q
+      # Advisory-only: a new CVE in a pinned dependency should raise a flag
+      # without turning every unrelated PR red. Expect findings against
+      # dev-only transitives (pip-audit's own tree); what matters is the
+      # runtime tree, which `uv tree --no-dev` shows.
+      - run: uv run --no-sync pip-audit || true
 
   test:
     runs-on: ubuntu-latest
@@ -38,6 +80,21 @@ jobs:
           enable-cache: true
       # --all-extras so the optional-generator tests run rather than skip.
       - run: uv sync --locked --all-extras --python ${{ matrix.python }}
+      - run: uv run --no-sync pytest -q
+
+  # The base install a user gets with no extras. Tests needing an extra must
+  # skip here, not fail; without this job a missing guard only shows up on a
+  # contributor's machine.
+  test-base:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2af22b5b2dcfc0729ee842c635f300f1fc5a9e9a # v5.0.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
       - run: uv run --no-sync pytest -q
 
   # The sdist must be buildable and self-verifying: a downstream packager
@@ -81,8 +138,16 @@ jobs:
           cd /tmp/from-sdist
           uv build --wheel
           uv venv
-          uv pip install dist/*.whl pytest pytest-asyncio pytest-mock
-          uv run --no-project pytest tests -q
+          # [all] and hypothesis, not the bare wheel: most of the suite needs
+          # an optional generator or the property-test runner, and without
+          # them ~80 tests error on a missing import rather than skipping.
+          uv pip install "$(ls dist/*.whl)[all]" pytest pytest-asyncio pytest-mock hypothesis
+          # test_project_root asserts a pyproject.toml sits beside the package,
+          # which is true in a checkout but not in an installed wheel. It is
+          # testing the layout rather than behaviour; deselected here until
+          # that assertion is reworked.
+          uv run --no-project pytest tests -q \
+            --deselect tests/test_embed.py::TestAnamorpherModuleHelpers::test_project_root
 
   # The base install must stay usable on its own: heavy generators are
   # opt-in extras, and formats whose dependencies are absent must report an
@@ -124,18 +189,18 @@ jobs:
           python - <<'PY'
           import time, urllib.request
           from pistudio.commands import register_all_commands
-          from pistudio.commands.studio import StudioCommand
+          from pistudio.commands.serve import ServeCommand
           from pistudio.core.studio import Studio
           from pistudio.serve import get_registry
 
           register_all_commands()
           studio = Studio()
-          cmd = StudioCommand()
-          cmd.execute(studio, ["serve", "ci smoke payload", "--port", "8123"])
+          cmd = ServeCommand()
+          cmd.execute(studio, ["ci smoke payload", "--port", "8123"])
           slug = get_registry().list_all()[0].slug
           time.sleep(1)
           body = urllib.request.urlopen(f"http://127.0.0.1:8123/p/{slug}", timeout=10).read().decode()
           assert body == "ci smoke payload", body
-          cmd.execute(studio, ["serve", "stop"])
+          cmd.execute(studio, ["stop"])
           print("payload server round-trip OK")
           PY

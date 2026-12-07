@@ -1,9 +1,8 @@
 """Optional LLM payload generation.
 
 Everything else in the studio works offline.  This module is only reached
-when generating payloads or conversation scripts with a model, which needs::
-
-    pip install prompt-injection-studio[llm]
+when generating payloads or conversation scripts with a model, which needs the
+``llm`` extra.
 
 Provider selection is by environment variable so there is no config file to
 manage:
@@ -20,14 +19,13 @@ import contextlib
 import os
 from collections.abc import Generator
 
+from pistudio.core.extras import extra_hint
+
 __all__ = [
-    "LLM_INSTALL_HINT",
     "create_agent_model",
     "resolve_model",
     "with_api_key",
 ]
-
-LLM_INSTALL_HINT = "pip install prompt-injection-studio[llm]"
 
 _ENV_VAR = {
     "openai": "OPENAI_API_KEY",
@@ -117,7 +115,7 @@ def create_agent_model(
         from pydantic_ai.models.openai import OpenAIModel
         from pydantic_ai.providers.openai import OpenAIProvider
     except ImportError as exc:  # pragma: no cover - depends on install extras
-        raise RuntimeError(f"LLM generation needs the optional extra:\n  {LLM_INSTALL_HINT}") from exc
+        raise RuntimeError(f"LLM generation needs an optional dependency. {extra_hint('llm')}") from exc
 
     openai_provider = OpenAIProvider(
         base_url=base_url or "http://localhost:11434/v1",

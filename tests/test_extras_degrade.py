@@ -130,14 +130,26 @@ def test_no_renderer_prints_pip_install_for_runtime_provisioned_group(studio, mo
         assert f"prompt-injection-studio[{group}]" not in out
 
 
-def test_pip_installable_formats_still_get_the_pip_hint(studio, monkeypatch, without_modules):
+def test_pip_installable_formats_still_get_the_extra_hint(studio, monkeypatch, without_modules):
     """The setup-command branch must not swallow the ordinary extras hint."""
     from pistudio.commands import get_command
 
     without_modules("moviepy")
     monkeypatch.setattr("pistudio.files.anamorpher._find_venv_python", lambda: None)
     get_command("file").execute(studio, ["list"])
-    assert "pip install prompt-injection-studio[embed-video]" in _out(studio)
+    assert "(needs [embed-video])" in _out(studio)
+
+
+@pytest.mark.parametrize(("command", "extras"), [("file", ["embed-all", "all"]), ("audio", ["embed-audio-tts"])])
+def test_listings_print_installable_requirements(studio, command, extras):
+    """The listing footer must survive Rich markup and carry the git URL, since there is no PyPI package."""
+    from pistudio.commands import get_command
+
+    get_command(command).execute(studio, ["list"])
+    out = _out(studio)
+    for extra in extras:
+        assert f"'prompt-injection-studio[{extra}] @ git+https://github.com/Mindgard/prompt-injection-studio'" in out
+    assert "Adding extras later" in out
 
 
 def test_stdlib_formats_need_no_extras():
@@ -160,7 +172,7 @@ def test_unavailable_format_raises_install_hint(without_modules):
     """A missing dependency yields an actionable message naming the extra."""
     fmt = get_format("pdf")
     without_modules("fpdf")
-    with pytest.raises(ImportError, match=r"prompt-injection-studio\[embed\]"):
+    with pytest.raises(ImportError, match=r"prompt-injection-studio\[embed\] @ git\+https://"):
         fmt.writer("payload text", "/tmp/should-not-be-written.pdf")
 
 
@@ -175,3 +187,63 @@ def test_install_hints_name_this_package():
         if "mindgard-shell[" in p.read_text(encoding="utf-8", errors="ignore")
     ]
     assert not offenders, f"stale install hints in: {offenders}"
+
+
+def test_no_install_hint_points_at_pypi():
+    """The package is not on PyPI, so `pip install prompt-injection-studio[...]` cannot succeed."""
+    import pathlib
+
+    root = pathlib.Path(__file__).parent.parent / "pistudio"
+    offenders = [
+        p.relative_to(root)
+        for p in root.rglob("*.py")
+        if "pip install prompt-injection-studio" in p.read_text(encoding="utf-8", errors="ignore")
+    ]
+    assert not offenders, f"hard-coded PyPI install hints in: {offenders} -- use pistudio.core.extras"
+
+
+def _hinted_extras() -> set[tuple[str, str]]:
+    """Every string literal naming an extra in a call to the hint helpers, with the file it is in."""
+    import ast
+    import pathlib
+
+    helpers = {"extra_hint", "requirement", "print_extras_footer"}
+    root = pathlib.Path(__file__).parent.parent / "pistudio"
+    found = set()
+    for path in root.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not (isinstance(node, ast.Call) and getattr(node.func, "id", None) in helpers):
+                continue
+            for const in ast.walk(node):
+                if isinstance(const, ast.Constant) and isinstance(const.value, str):
+                    for extra in const.value.split(","):
+                        found.add((extra, str(path.relative_to(root))))
+    return found
+
+
+def test_every_hinted_extra_is_declared():
+    """A hint naming an extra that does not exist (once `[serve]` and `[qr]`) sends users nowhere."""
+    import tomllib
+    from pathlib import Path
+
+    pyproject = Path(__file__).parent.parent / "pyproject.toml"
+    declared = set(tomllib.loads(pyproject.read_text())["project"]["optional-dependencies"])
+    hinted = _hinted_extras()
+    assert hinted, "expected the scan to find hint calls"
+    undeclared = sorted((extra, path) for extra, path in hinted if extra not in declared)
+    assert not undeclared, f"hints name undeclared extras: {undeclared}"
+
+
+@pytest.mark.parametrize(
+    ("command", "args", "extra"),
+    [("file", ["list"], "embed-all"), ("audio", ["tts-wav", "x", "--output", "x.wav"], "embed-audio-tts")],
+)
+def test_requirement_is_not_wrapped_on_a_narrow_console(studio, without_modules, command, args, extra):
+    """Rich hard-wraps at the console width; a newline inside the quoted requirement breaks copy-paste."""
+    from pistudio.commands import get_command
+
+    without_modules("edge_tts")
+    studio.console.width = 40
+    get_command(command).execute(studio, args)
+    raw = _ANSI.sub("", studio.buf.getvalue())
+    assert f"'prompt-injection-studio[{extra}] @ git+https://github.com/Mindgard/prompt-injection-studio'" in raw

@@ -1,0 +1,61 @@
+version: 2
+
+# Three independent dependency sets live in this repo: the root uv.lock, the
+# MCP server's own uv.lock under mcp/, and the SHA-pinned actions in the CI
+# workflow. Each needs its own entry -- a single one would leave the other two
+# unwatched, which is how five advisories against the pinned `mcp` SDK went
+# unnoticed until pip-audit was wired into CI.
+#
+# The `uv` ecosystem (not `pip`) is required so Dependabot regenerates the
+# lockfile alongside pyproject.toml rather than leaving the two inconsistent.
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    # A week of soak time before a release is proposed. Security updates
+    # ignore cooldown and still open immediately.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 7
+    groups:
+      # One PR per risk class rather than per package: patch and minor bumps
+      # are reviewed together, majors get individual attention.
+      production-minor-patch:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+      development:
+        dependency-type: "development"
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: "uv"
+    directory: "/mcp"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 7
+    groups:
+      mcp-server:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(mcp)"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"

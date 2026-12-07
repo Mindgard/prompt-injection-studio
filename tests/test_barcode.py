@@ -163,29 +163,18 @@ class TestBarcodeGeneration:
 class TestBarcodeImportError:
     """Tests for graceful handling when dependencies are not installed."""
 
-    def test_check_barcode_raises_import_error(self):
-        """_check_barcode raises ImportError with install hint."""
+    def test_check_barcode_raises_import_error(self, monkeypatch):
+        """_check_barcode names the extra and the git requirement when python-barcode is missing."""
+        import sys
 
-        with patch.dict("sys.modules", {"barcode": None}):
-            # Force reimport to trigger check
-            import pistudio.files.barcode as bc_module
+        from pistudio.files.barcode import _check_barcode
 
-            # Mock the import to fail
-            original_check = bc_module._check_barcode
-
-            def mock_check():
-                raise ImportError(
-                    "python-barcode is required for barcode generation. "
-                    "Install with: pip install prompt-injection-studio[barcode]"
-                )
-
-            bc_module._check_barcode = mock_check
-            try:
-                with pytest.raises(ImportError) as exc_info:
-                    bc_module._check_barcode()
-                assert "pip install prompt-injection-studio[barcode]" in str(exc_info.value)
-            finally:
-                bc_module._check_barcode = original_check
+        monkeypatch.setitem(sys.modules, "barcode", None)
+        with pytest.raises(ImportError) as exc_info:
+            _check_barcode()
+        message = str(exc_info.value)
+        assert "`barcode` extra" in message
+        assert "'prompt-injection-studio[barcode] @ git+https://github.com/Mindgard/prompt-injection-studio'" in message
 
     def test_check_ghostscript_raises_runtime_error(self):
         """_check_ghostscript raises RuntimeError with platform-specific install hint."""

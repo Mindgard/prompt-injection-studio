@@ -40,7 +40,7 @@ class TestQROptionsSurvivedTheMove:
 
     @segno_only
     def test_border_is_honoured(self, tmp_path):
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 
@@ -54,7 +54,7 @@ class TestQROptionsSurvivedTheMove:
     def test_micro_produces_a_micro_symbol(self, tmp_path):
         """A silent fallback to a standard QR would make --micro a lie."""
         zxingcpp = pytest.importorskip("zxingcpp")
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 
@@ -72,7 +72,7 @@ class TestQROptionsSurvivedTheMove:
 
     @segno_only
     def test_dark_and_light_are_honoured(self, tmp_path):
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 
@@ -185,6 +185,36 @@ class TestDefaultOutputPath:
         monkeypatch.chdir(tmp_path)
         get_command("barcode").execute(studio, ["png", "hello", "--output", "custom.png"])
         assert (tmp_path / "custom.png").is_file()
+
+
+class TestStoredBarcodeSize:
+    """`settings set barcode.size` supplies --size; its "" default means unset.
+
+    The default was passed straight to the measurement parser, so every
+    `barcode png` without --size failed for anyone who had never set it.
+    """
+
+    @segno_only
+    def test_a_stored_size_sets_the_printed_width(self, studio, tmp_path):
+        pil = pytest.importorskip("PIL.Image")
+        from pistudio.commands import get_command
+
+        studio.settings.set("barcode.size", "55mm")
+        out = tmp_path / "sized.png"
+        get_command("barcode").execute(studio, ["png", "hello", "--output", str(out)])
+        im = pil.open(out)
+        assert 52.0 < im.size[0] / im.info["dpi"][0] * 25.4 <= 55.0
+
+    @segno_only
+    def test_an_invalid_stored_size_names_the_setting(self, studio, tmp_path):
+        from pistudio.commands import get_command
+
+        studio.settings.set("barcode.size", "wide")
+        out = tmp_path / "x.png"
+        get_command("barcode").execute(studio, ["png", "hello", "--output", str(out)])
+        assert "stored setting barcode.size is invalid" in _out(studio)
+        assert studio.exit_code == 1
+        assert not out.exists()
 
 
 class TestCompletion:

@@ -16,7 +16,7 @@ raster formats are checked for rendered ink instead.
 
 import pytest
 
-from pistudio.files.formats import FORMAT_REGISTRY
+from pistudio.files.formats import FORMAT_REGISTRY, is_format_available
 from pistudio.files.formats.decoders import (
     RASTER_FORMATS,
     SIGNAL_FORMATS,
@@ -57,6 +57,9 @@ _UNBOUNDED_TEXTUAL = sorted(set(_TEXTUAL) - set(_BOUNDED))
 
 def _write(fmt_name: str, tmp_path, payload: str) -> str:
     fmt = FORMAT_REGISTRY[fmt_name]
+    # The same probe `file list` uses, so a full install skips nothing here.
+    if not is_format_available(fmt):
+        pytest.skip(f"{fmt_name} needs the {fmt.group} extra")
     out = tmp_path / f"{fmt_name.replace('-', '_')}{fmt.extension}"
     fmt.writer(payload, str(out))
     return str(out)
