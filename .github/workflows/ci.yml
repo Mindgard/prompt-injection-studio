@@ -72,6 +72,21 @@ jobs:
       - run: uv sync --locked --all-extras --python ${{ matrix.python }}
       - run: uv run --no-sync pytest -q
 
+  # The base install a user gets with no extras. Tests needing an extra must
+  # skip here, not fail; without this job a missing guard only shows up on a
+  # contributor's machine.
+  test-base:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2af22b5b2dcfc0729ee842c635f300f1fc5a9e9a # v5.0.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --no-sync pytest -q
+
   # The sdist must be buildable and self-verifying: a downstream packager
   # builds from it, and the tests it ships should pass (skipping, not
   # failing, where an optional extra is absent).

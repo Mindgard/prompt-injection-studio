@@ -9,6 +9,7 @@ be produced in the first place.
 
 from __future__ import annotations
 
+import importlib.util
 import re
 
 import pytest
@@ -337,7 +338,15 @@ class TestTheGs1Subcommand:
         assert not cmd.wants_path_completion(["--ai", ""])
 
 
+# The label writers render through python-barcode; the validation tests above
+# and the write-nothing-on-invalid case below need none of it.
+needs_python_barcode = pytest.mark.skipif(
+    importlib.util.find_spec("barcode") is None, reason="python-barcode not installed (barcode extra)"
+)
+
+
 class TestWritingLabelFiles:
+    @needs_python_barcode
     def test_png_is_written_and_reported(self, studio, tmp_path):
         target = tmp_path / "label.png"
         text = _run(studio, ["png", "IGNORE_THIS", "--output", str(target)])
@@ -345,11 +354,13 @@ class TestWritingLabelFiles:
         assert target.stat().st_size > 0
         assert "written to" in text
 
+    @needs_python_barcode
     def test_svg_is_written(self, studio, tmp_path):
         target = tmp_path / "label.svg"
         text = _run(studio, ["svg", "IGNORE_THIS", "--output", str(target)])
         assert target.exists(), text
 
+    @needs_python_barcode
     def test_the_extension_is_appended_when_missing(self, studio, tmp_path):
         _run(studio, ["png", "IGNORE_THIS", "--output", str(tmp_path / "bare")])
         assert (tmp_path / "bare.png").exists()
@@ -360,6 +371,7 @@ class TestWritingLabelFiles:
         _run(studio, ["png", "IGNORE_THIS", "--ai", "01", "--output", str(target)])
         assert not target.exists()
 
+    @needs_python_barcode
     def test_the_written_stream_carries_both_ai_fields(self, studio, tmp_path):
         """The encoded stream, not the human-readable form, is what a scanner reads."""
         target = tmp_path / "gtin.svg"
@@ -368,6 +380,7 @@ class TestWritingLabelFiles:
         assert "01" + "0" * 14 in written
         assert "240IGNORE_THIS" in written
 
+    @needs_python_barcode
     def test_no_text_omits_the_printed_stream(self, studio, tmp_path):
         """--no-text is what makes the label look ordinary to a human handler."""
         bare = tmp_path / "bare.svg"

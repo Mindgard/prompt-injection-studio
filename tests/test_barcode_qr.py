@@ -40,7 +40,7 @@ class TestQROptionsSurvivedTheMove:
 
     @segno_only
     def test_border_is_honoured(self, tmp_path):
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 
@@ -54,7 +54,7 @@ class TestQROptionsSurvivedTheMove:
     def test_micro_produces_a_micro_symbol(self, tmp_path):
         """A silent fallback to a standard QR would make --micro a lie."""
         zxingcpp = pytest.importorskip("zxingcpp")
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 
@@ -72,7 +72,7 @@ class TestQROptionsSurvivedTheMove:
 
     @segno_only
     def test_dark_and_light_are_honoured(self, tmp_path):
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 

@@ -136,7 +136,7 @@ class TestDeclaredPhysicalSize:
     consumer assumes, which on a label queue is the default die-cut size."""
 
     def test_size_writes_dpi_metadata(self, tmp_path):
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import PRINT_DPI, write_barcode_png
 
@@ -145,7 +145,7 @@ class TestDeclaredPhysicalSize:
         assert Image.open(out).info["dpi"][0] == pytest.approx(PRINT_DPI, rel=1e-3)
 
     def test_declared_width_matches_the_request(self, tmp_path):
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 
@@ -174,7 +174,7 @@ class TestDeclaredPhysicalSize:
 
     def test_scale_still_works_without_size(self, tmp_path):
         """--size is opt-in; the pixel-scale path must keep behaving."""
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 
@@ -330,7 +330,8 @@ class TestCodesActuallyDecode:
 
     def _decode(self, path):
         import zxingcpp
-        from PIL import Image
+
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         results = zxingcpp.read_barcodes(Image.open(path))
         return [r.text for r in results]
@@ -353,7 +354,7 @@ class TestCodesActuallyDecode:
 
     def test_generated_qr_is_bilevel_for_thermal_printing(self, tmp_path):
         """Greyscale would be halftoned by the printer, blurring the modules."""
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 
@@ -363,7 +364,7 @@ class TestCodesActuallyDecode:
 
     def test_printed_size_fits_common_label_stock(self, tmp_path):
         """A 62mm label at 300dpi has ~696px of printable width."""
-        from PIL import Image
+        Image = pytest.importorskip("PIL.Image", reason="needs Pillow (embed extra)")
 
         from pistudio.files.barcode import write_barcode_png
 
