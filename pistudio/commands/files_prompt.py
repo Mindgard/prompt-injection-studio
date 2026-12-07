@@ -161,7 +161,10 @@ def _resolve_interactive(shell: StudioProtocol) -> str | None:
     payloads = list_payloads(shell.session_dir)
 
     if not payloads:
-        shell.out.error("No payloads available. Use 'ducky add' to create one, or pass inline text.")
+        shell.out.error("No payloads available. Use 'payloads add' to create one, or pass inline text.")
+        return None
+    if not shell.can_prompt():
+        shell.out.error("No payload given. Pass the text, or --payload <name>.")
         return None
 
     shell.console.print(f"\n  [{t.secondary} bold]Available Payloads[/]\n")
@@ -196,8 +199,8 @@ def _resolve_interactive(shell: StudioProtocol) -> str | None:
 
 
 def prompt_output_path(shell: StudioProtocol, default: str, fmt) -> str | None:
-    """Prompt the user for an output path."""
-    if shell.json_mode:
+    """Prompt the user for an output path, or use *default* when nobody can answer."""
+    if not shell.can_prompt():
         return default
 
     try:
