@@ -36,6 +36,11 @@ jobs:
     defaults:
       run:
         working-directory: mcp
+    env:
+      # The contract tests in mcp/tests drive this studio build and skip
+      # without one. A base install is enough: they check that the argv the
+      # server builds is understood, not that every generator runs.
+      PISTUDIO_BIN: ${{ github.workspace }}/.venv/bin/pistudio
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
@@ -43,6 +48,11 @@ jobs:
       - uses: astral-sh/setup-uv@2af22b5b2dcfc0729ee842c635f300f1fc5a9e9a # v5.0.0
         with:
           enable-cache: true
+      - run: uv sync --locked --no-dev
+        working-directory: .
+      # Fails the job if the binary is missing, instead of letting the
+      # contract tests skip silently.
+      - run: '"$PISTUDIO_BIN" --version'
       - run: uv sync --locked
       - run: uv run --no-sync ruff check src tests
       - run: uv run --no-sync ruff format --check src tests
